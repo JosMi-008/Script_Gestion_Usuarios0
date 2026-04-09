@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# Función para validar contrasena
+validar_contrasena() {
+    local contrasena="$1"
+
+    # Al menos 8 caracteres
+    if [[ ${#contrasena} -lt 8 ]]; then
+        echo "La contrasena debe tener al menos 8 caracteres."
+        return 1
+    fi
+
+    # Al menos un caracter especial
+    if ! [[ "$contrasena" =~ [\!\@\#\$\%\^\&\*\(\)\_\+\-\=\{\}\[\]\:\;\"\'\<\>\,\.\?\|\\\/] ]]; then
+        echo "La contrasena debe contener al menos un caracter especial."
+        return 1
+    fi
+
+    # Al menos una mayúscula
+    if ! [[ "$contrasena" =~ [A-Z] ]]; then
+        echo "La contrasena debe contener al menos una letra mayuscula."
+        return 1
+    fi
+
+    # Al menos un número
+    if ! [[ "$contrasena" =~ [0-9] ]]; then
+        echo "La contrasena debe contener al menos un numero."
+        return 1
+    fi
+
+    return 0
+}
+
+# Script principal
+echo "=== Creacion de usuario ==="
+read -p "Ingrese el nombre de usuario: " usuario
+
+while true; do
+    read -s -p "Ingrese la contrasena: " contrasena
+    echo
+    validar_contrasena "$contrasena"
+    if [[ $? -eq 0 ]]; then
+        echo "Usuario '$usuario' creado exitosamente."
+       
+        sudo useradd -m "$usuario"
+        echo "$usuario:$contrasena" | sudo chpasswd
+        break
+    else
+        echo "Intente nuevamente."
+    fi
+done
